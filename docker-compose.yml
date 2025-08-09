@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  php-env:
+    build: .
+    # container name
+    container_name: attendanceQR
+    restart: always
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - 8017:80
+
+networks:
+  default:
+    external: true
+    name: proxy_network

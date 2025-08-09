@@ -1,0 +1,7 @@
+docker/
+src/api/temp/session_api/*
+src/api/temp/session_api/
+src/temp/session/
+src/temp/session/*
+src/local/sessions
+/src/local/sessions

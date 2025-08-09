@@ -1,0 +1,55 @@
+# Mulai dari image PHP 8.1
+FROM php:8.0-apache
+
+WORKDIR /var/www/html
+
+# Update package repository dan install dependencies
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    libonig-dev \
+    libmariadb-dev \
+    unzip zip\
+    curl \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    zlib1g-dev \
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    pkg-config \
+    libssl-dev
+    #apache2 \
+
+# Install PHP extensions
+RUN docker-php-ext-install bcmath \ 
+    && docker-php-ext-install pdo_mysql \
+    && docker-php-ext-install mysqli \
+    #&& docker-php-ext-install mbstring \
+    #&& docker-php-ext-install xml \
+    #&& docker-php-ext-install ctype \
+    #&& docker-php-ext-install json \
+    && docker-php-ext-install bcmath \
+    && docker-php-ext-install gd \
+    && docker-php-ext-install zip \
+    && docker-php-ext-install exif \
+    #&& docker-php-ext-install curl \
+    && docker-php-ext-install opcache \
+    #&& docker-php-ext-install tokenizer \
+    && pecl install raphf \
+    && echo extension=raphf.so > /usr/local/etc/php/conf.d/raphf.ini \
+    && pecl install pecl_http \
+    && echo extension=http.so > /usr/local/etc/php/conf.d/http.ini
+
+# Enable Apache mod_rewrite
+RUN a2enmod rewrite
+
+# Disable open_basedir
+RUN echo "open_basedir = Off" > /usr/local/etc/php/conf.d/disable-open-basedir.ini
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+RUN docker-php-ext-configure gd --enable-gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) gd
+# Jalankan Apache pada startup
+#CMD ["apachectl", "-D", "FOREGROUND"]
